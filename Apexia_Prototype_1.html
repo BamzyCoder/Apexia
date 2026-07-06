@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Apexia — Treasury Platform</title>
+<style>
+:root{
+  --navy:#0D1F3C; --blue:#1A56DB; --blue2:#1e40af; --teal:#0694A2;
+  --green:#057A55; --amber:#B45309; --red:#C81E1E; --slate:#374151;
+  --muted:#6B7280; --lblue:#EBF5FB; --lgreen:#ECFDF5; --lamber:#FFFBEB;
+  --lred:#FEF2F2; --bg:#F3F6FC; --card:#ffffff; --border:#E2E8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--slate);font-size:13px}
+.layout{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--navy);color:#fff;flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar .brand{padding:20px 18px 12px;font-weight:800;font-size:17px;letter-spacing:.2px}
+.sidebar .brand span{color:#38bdf8}
+.sidebar .section-label{font-size:10px;font-weight:700;color:#64748b;padding:14px 18px 4px;text-transform:uppercase;letter-spacing:.8px}
+.nav-item{padding:9px 18px;cursor:pointer;border-radius:0;font-size:13px;color:#94a3b8;display:flex;align-items:center;gap:10px;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--blue);color:#fff;font-weight:600}
+.nav-item .icon{width:16px;text-align:center;flex-shrink:0}
+.alert-badge{background:#ef4444;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:1px 7px;margin-left:auto}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar h1{font-size:16px;font-weight:700;color:var(--navy)}
+.topbar .meta{font-size:12px;color:var(--muted)}
+.content{padding:20px 24px;flex:1}
+
+/* cards */
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card-header{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-green{background:#d1fae5;color:var(--green)} .b-amber{background:#fef3c7;color:var(--amber)}
+.b-red{background:#fee2e2;color:var(--red)} .b-blue{background:var(--lblue);color:var(--blue)}
+.b-slate{background:#f1f5f9;color:var(--slate)} .b-navy{background:#1e3a5f;color:#93c5fd}
+.b-p1{background:#fee2e2;color:var(--red);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* buttons */
+.btn{padding:8px 16px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:700;transition:all .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:var(--slate);border:1px solid var(--border)}
+.btn-ghost:hover{background:#f8fafc}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+/* form */
+label{display:block;font-size:11px;font-weight:600;color:var(--navy);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;background:#fafbfd}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+
+/* row */
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:12px}
+.row:last-child{border-bottom:none}
+.row .lbl{color:var(--muted)}
+.row .val{font-weight:700;color:var(--navy)}
+
+/* alert card */
+.alert-card{border-radius:10px;padding:14px 16px;margin-bottom:10px;border-left:4px solid}
+.ac-p1{background:#fff5f5;border-color:#dc2626}
+.ac-p2{background:#fffbeb;border-color:#d97706}
+.ac-info{background:var(--lblue);border-color:var(--blue)}
+.alert-card .ac-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.alert-card .ac-title{font-weight:700;font-size:13px;color:var(--navy)}
+.alert-card .ac-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.alert-card .ac-body{font-size:12px;color:var(--slate);margin-bottom:10px;line-height:1.5}
+.alert-card .ac-actions{display:flex;gap:8px;flex-wrap:wrap}
+.blink{animation:blink 2s step-start infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-step{display:flex;gap:14px;position:relative}
+.tl-step:not(:last-child)::before{content:'';position:absolute;left:14px;top:28px;bottom:-4px;width:2px;background:var(--border)}
+.tl-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;z-index:1}
+.dot-done{background:var(--green)} .dot-current{background:var(--blue)} .dot-pending{background:#cbd5e1;color:#cbd5e1}
+.tl-body{padding:4px 0 18px;flex:1}
+.tl-title{font-weight:700;font-size:13px;color:var(--navy)}
+.tl-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.tl-tag{margin-top:4px}
+
+/* stats row */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.stat .n{font-size:22px;font-weight:800;color:var(--navy)}
+.stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* tx list */
+.tx-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.tx-row:hover{background:#f8fafc;margin:0 -18px;padding:10px 18px;border-radius:6px}
+.tx-row:last-child{border-bottom:none}
+.tx-name{font-weight:600;font-size:13px}
+.tx-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.sla-clock{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef3c7;color:var(--amber)}
+.sla-breach{background:#fee2e2;color:var(--red)}
+
+/* screen toggle */
+.screen{display:none} .screen.active{display:block}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:22px 24px;width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h2{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.modal .sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.info-box{background:var(--lblue);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--slate);margin-bottom:10px;border-left:3px solid var(--blue)}
+.warn-box{background:#fffbeb;border-radius:8px;padding:12px 14px;font-size:12px;color:#78350f;margin-bottom:10px;border-left:3px solid #d97706}
+.danger-box{background:#fff5f5;border-radius:8px;padding:12px 14px;font-size:12px;color:#7f1d1d;margin-bottom:10px;border-left:3px solid #dc2626}
+.success-box{background:#f0fdf4;border-radius:8px;padding:12px 14px;font-size:12px;color:#14532d;margin-bottom:10px;border-left:3px solid #16a34a}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="brand">Apex<span>ia</span></div>
+  <div class="section-label">Main</div>
+  <div class="nav-item active" data-screen="dashboard" onclick="nav(this,'dashboard')"><span class="icon">⬡</span> Dashboard</div>
+  <div class="nav-item" data-screen="alerts" onclick="nav(this,'alerts')"><span class="icon">🔔</span> Alert Dashboard <span class="alert-badge" id="alertCount">3</span></div>
+  <div class="nav-item" data-screen="transactions" onclick="nav(this,'transactions')"><span class="icon">⇄</span> Transactions</div>
+  <div class="nav-item" data-screen="inward" onclick="nav(this,'inward')"><span class="icon">↙</span> Inward Receipts</div>
+  <div class="section-label">Settings</div>
+  <div class="nav-item" data-screen="onboard" onclick="nav(this,'onboard')"><span class="icon">✓</span> KYB / Onboarding</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="screen-dashboard" class="screen active">
+    <div class="topbar"><div><div class="topbar h1" style="font-size:16px;font-weight:700;color:var(--navy)">Treasury Overview</div><div class="meta">Adaeze Trading Group · Logged in as Emeka Duru (Group Treasurer)</div></div><button class="btn btn-primary" onclick="openModal('newPayment')">+ New Outward Payment</button></div>
+    <div class="content">
+      <div class="stats">
+        <div class="stat"><div class="n">$1.24M</div><div class="l">Outward this month</div></div>
+        <div class="stat"><div class="n">$870K</div><div class="l">Inward this month</div></div>
+        <div class="stat"><div class="n" style="color:var(--amber)">3</div><div class="l">Active alerts</div></div>
+        <div class="stat"><div class="n" style="color:var(--green)">98%</div><div class="l">Screening coverage</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">Recent Transactions <button class="btn btn-ghost btn-sm" onclick="nav(document.querySelector('[data-screen=transactions]'),'transactions')">View all</button></div>
+        <div class="tx-row" onclick="openTxDetail('CF-20240612-001')">
+          <div><div class="tx-name">Guangzhou Tech Partners Ltd</div><div class="tx-meta">CF-20240612-001 · Outward · CNY 420,000</div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="sla-clock sla-breach blink">COMPLIANCE — <span id="dashBreachElapsed">5h 12m</span> overdue</span><span class="badge b-amber">In Compliance Review</span></div>
+        </div>
+        <div class="tx-row" onclick="openTxDetail('CF-20240611-003')">
+          <div><div class="tx-name">Gulf Trade DMCC — Dubai</div><div class="tx-meta">CF-20240611-003 · Outward · USD 85,000</div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="sla-clock">TREASURY — 1h 22m left</span><span class="badge b-blue">Pending Treasury</span></div>
+        </div>
+        <div class="tx-row" onclick="openTxDetail('CF-20240611-001')">
+          <div><div class="tx-name">Shenzhen Parts Supply Co.</div><div class="tx-meta">CF-20240611-001 · Outward · CNY 180,000</div></div>
+          <div><span class="badge b-navy">Processing — SWIFT sent</span></div>
+        </div>
+        <div class="tx-row">
+          <div><div class="tx-name">HK Merchant Imports Ltd</div><div class="tx-meta">CF-20240609-007 · Outward · USD 42,000</div></div>
+          <div><span class="badge b-green">Settled</span></div>
+        </div>
+      </div>
+      <div class="danger-box"><strong>🔴 Unmatched Inflow Alert — P1</strong><br>USD 32,500 received from "SUNRISE GLOBAL VENTURES" at 09:14 today. No matching receivable found. <span onclick="nav(document.querySelector('[data-screen=inward]'),'inward')" style="color:var(--blue);cursor:pointer;font-weight:700;text-decoration:underline">Review now →</span></div>
+    </div>
+  </div>
+
+  <!-- ── ALERT DASHBOARD ── -->
+  <div id="screen-alerts" class="screen">
+    <div class="topbar"><div><div style="font-size:16px;font-weight:700;color:var(--navy)">Alert Dashboard</div><div class="meta">3 active alerts require your action · Last refreshed just now</div></div><span class="badge b-red">3 Unactioned</span></div>
+    <div class="content">
+      <div class="info-box"><strong>How this works:</strong> Alerts cannot be dismissed. Every alert requires a mandatory action — Review, Escalate, or Reject. Alerts fire every 15 minutes until actioned. Auto-escalation happens if a P2 alert is not actioned within 2 hours of first firing.</div>
+
+      <!-- P1: Unmatched Inflow -->
+      <div class="alert-card ac-p1">
+        <div class="ac-header">
+          <div><div class="ac-title">🔴 P1 — Unmatched Inflow · USD 32,500</div><div class="ac-sub">Ref: INFLOW-20240612-004 · Received 09:14 WAT · Firing since 09:14 · Next fire in <span id="p1timer" style="font-weight:700">14:32</span></div></div>
+          <span class="badge b-p1">UNMATCHED</span>
+        </div>
+        <div class="ac-body">USD 32,500 received from <strong>SUNRISE GLOBAL VENTURES</strong> (account: 0082xxxx3341). No open receivable matches this sender or amount within ±2% tolerance. Funds are <strong>not available</strong> for conversion or outbound use until this is resolved.</div>
+        <div class="ac-actions">
+          <button class="btn btn-primary btn-sm" onclick="resolveAlert('inflow','match')">Match to Receivable</button>
+          <button class="btn btn-ghost btn-sm" onclick="resolveAlert('inflow','create')">Create New Receivable</button>
+          <button class="btn btn-danger btn-sm" onclick="resolveAlert('inflow','compliance')">Route to Compliance</button>
+        </div>
+      </div>
+
+      <!-- P1: Compliance SLA Breach -->
+      <div class="alert-card ac-p1">
+        <div class="ac-header">
+          <div><div class="ac-title">🔴 P1 — Compliance SLA Breach · CF-20240612-001</div><div class="ac-sub">Guangzhou Tech Partners Ltd · CNY 420,000 · Breach: <span id="breachElapsed">5h 12m</span> ago · Auto-escalated to Head of Compliance</div></div>
+          <span class="badge b-p1">ESCALATED</span>
+        </div>
+        <div class="ac-body">Transaction has been in <strong>Compliance Review</strong> for <span id="totalOverdue">9h 12m</span> against a 4-hour SLA. It was auto-escalated to Head of Compliance 3 hours ago. The Head of Compliance has not yet actioned it. Alert is firing every 15 minutes to both the compliance officer and Head of Compliance. Next alert in: <strong id="nextFireCountdown" style="color:var(--red)">14:32</strong></div>
+        <div class="ac-actions">
+          <button class="btn btn-primary btn-sm" onclick="resolveAlert('compliance','review')">Open Compliance Review</button>
+          <button class="btn btn-danger btn-sm" onclick="resolveAlert('compliance','reject')">Reject Transaction</button>
+        </div>
+      </div>
+
+      <!-- P2: Treasury SLA Warning -->
+      <div class="alert-card ac-p2">
+        <div class="ac-header">
+          <div><div class="ac-title">🟡 P2 — Treasury Confirmation Due · CF-20240611-003</div><div class="ac-sub">Gulf Trade DMCC · USD 85,000 · SLA expires in 1h 22m · First alert fired 38 mins ago</div></div>
+          <span class="badge b-amber">1h 22m remaining</span>
+        </div>
+        <div class="ac-body">Transaction cleared compliance and is awaiting <strong>Treasury Confirmation</strong>. FX rate locked at ₦1,607/USD (valid 28 minutes remaining). If treasury does not confirm before the rate lock expires, a new rate will be presented. SLA breach triggers P1 escalation to CFO.</div>
+        <div class="ac-actions">
+          <button class="btn btn-primary btn-sm" onclick="openModal('treasuryConfirm')">Confirm &amp; Instruct Bank</button>
+          <button class="btn btn-ghost btn-sm" onclick="resolveAlert('treasury','return')">Return for Re-review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRANSACTIONS ── -->
+  <div id="screen-transactions" class="screen">
+    <div class="topbar"><div><div style="font-size:16px;font-weight:700;color:var(--navy)">All Transactions</div><div class="meta">Outward payments · All stages</div></div><button class="btn btn-primary" onclick="openModal('newPayment')">+ New Payment</button></div>
+    <div class="content">
+      <div class="card">
+        <div class="tx-row" onclick="openTxDetail('CF-20240612-001')">
+          <div><div class="tx-name">Guangzhou Tech Partners Ltd</div><div class="tx-meta">CF-20240612-001 · CNY 420,000 · Initiated: 12 Jun 00:03</div></div>
+          <span class="badge b-amber">In Compliance Review ⚠</span>
+        </div>
+        <div class="tx-row" onclick="openTxDetail('CF-20240611-003')">
+          <div><div class="tx-name">Gulf Trade DMCC — Dubai</div><div class="tx-meta">CF-20240611-003 · USD 85,000 · Initiated: 11 Jun 14:20</div></div>
+          <span class="badge b-blue">Pending Treasury</span>
+        </div>
+        <div class="tx-row" onclick="openTxDetail('CF-20240611-001')">
+          <div><div class="tx-name">Shenzhen Parts Supply Co.</div><div class="tx-meta">CF-20240611-001 · CNY 180,000 · Initiated: 11 Jun 08:15</div></div>
+          <span class="badge b-navy">Processing</span>
+        </div>
+        <div class="tx-row" onclick="openReturnFlow()">
+          <div><div class="tx-name">Korea Electronics Hub <span style="font-size:11px;color:var(--red);font-weight:700">← RETURNED</span></div><div class="tx-meta">CF-20240610-002 · USD 28,000 · Returned: 11 Jun 11:30 · Click to resolve</div></div>
+          <span class="badge b-red">Payment Returned</span>
+        </div>
+        <div class="tx-row">
+          <div><div class="tx-name">HK Merchant Imports Ltd</div><div class="tx-meta">CF-20240609-007 · USD 42,000 · Settled: 10 Jun 17:22</div></div>
+          <span class="badge b-green">Settled</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INWARD ── -->
+  <div id="screen-inward" class="screen">
+    <div class="topbar"><div><div style="font-size:16px;font-weight:700;color:var(--navy)">Inward Receipts</div><div class="meta">Inbound foreign currency receipts · Match to receivables</div></div></div>
+    <div class="content">
+      <div class="danger-box"><strong>⚠ 1 Unmatched Inflow requires action.</strong> Unmatched funds cannot be converted or used for outbound payments until resolved.</div>
+      <div class="card">
+        <div class="card-header">Unmatched Inflows</div>
+        <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:8px;padding:14px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div><div style="font-weight:700;color:var(--navy)">SUNRISE GLOBAL VENTURES</div><div style="font-size:11px;color:var(--muted)">Received: 12 Jun 09:14 · Account: 0082xxxx3341 · USD 32,500</div></div>
+            <span class="badge b-p1 blink">UNMATCHED — P1</span>
+          </div>
+          <div class="warn-box" style="margin-bottom:10px">This sender does not match any open receivable. Funds are held in Suspense — they cannot be used for conversion or outbound payment until resolved. If the source is unrecognised, route to Compliance for AML review.</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="resolveInflow('match')">Match to Open Receivable</button>
+            <button class="btn btn-ghost btn-sm" onclick="resolveInflow('create')">Create New Receivable</button>
+            <button class="btn btn-danger btn-sm" onclick="resolveInflow('compliance')">Route to Compliance</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Matched Inflows — This Month</div>
+        <div class="tx-row"><div><div class="tx-name">Dubai Trading LLC</div><div class="tx-meta">10 Jun 14:30 · USD 120,000 · Matched to REC-0041</div></div><span class="badge b-green">Matched</span></div>
+        <div class="tx-row"><div><div class="tx-name">Horizon Commodities HK</div><div class="tx-meta">07 Jun 10:15 · USD 55,000 · Matched to REC-0039</div></div><span class="badge b-green">Matched</span></div>
+        <div class="tx-row"><div><div class="tx-name">Gulf Trade DMCC</div><div class="tx-meta">03 Jun 09:45 · AED 180,000 · Matched to REC-0037</div></div><span class="badge b-green">Matched</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ONBOARD ── -->
+  <div id="screen-onboard" class="screen">
+    <div class="topbar"><div><div style="font-size:16px;font-weight:700;color:var(--navy)">KYB / Onboarding</div><div class="meta">Business verification and user role management</div></div></div>
+    <div class="content">
+      <div class="success-box"><strong>✓ Business Verified (Full KYB)</strong> · Adaeze Trading Group Ltd · RC1082344 · TIN: 1234567-0001 · Verified 28 May 2024</div>
+      <div class="card">
+        <div class="card-header">Authorised Users &amp; Roles</div>
+        <div class="row"><span class="lbl">Emeka Duru</span><span style="display:flex;gap:6px"><span class="badge b-blue">Treasury Approver</span><span class="badge b-slate">Initiator</span></span></div>
+        <div class="row"><span class="lbl">Ngozi Eze</span><span class="badge b-amber">Compliance Reviewer</span></div>
+        <div class="row"><span class="lbl">Chidi Okonkwo</span><span class="badge b-slate">Initiator</span></div>
+        <div style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="openModal('addUser')">+ Add User</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header">KYB Documents on File</div>
+        <div class="row"><span class="lbl">CAC Certificate</span><span class="badge b-green">Verified</span></div>
+        <div class="row"><span class="lbl">Memorandum &amp; Articles</span><span class="badge b-green">Verified</span></div>
+        <div class="row"><span class="lbl">TIN</span><span class="badge b-green">Verified</span></div>
+        <div class="row"><span class="lbl">Proof of Address</span><span class="badge b-green">Verified</span></div>
+        <div class="row"><span class="lbl">Audited Accounts (2023)</span><span class="badge b-green">Verified</span></div>
+        <div class="row"><span class="lbl">UBO Declaration</span><span class="badge b-green">Verified · 2 beneficial owners declared</span></div>
+        <div class="row"><span class="lbl">Enhanced KYB (>$100K)</span><span class="badge b-green">Verified · Source-of-funds declared</span></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- New Payment -->
+<div class="modal-bg" id="modal-newPayment">
+  <div class="modal">
+    <h2>New Outward Payment</h2>
+    <div class="sub">Fill in the details below. Your payment will enter Compliance Review immediately after submission.</div>
+    <div class="two-col">
+      <div><label>Beneficiary Name</label><input id="np_name" value="Guangzhou Tech Partners Ltd"></div>
+      <div><label>Beneficiary Country</label><select><option>China</option><option>UAE</option><option>Hong Kong</option><option>UK</option></select></div>
+    </div>
+    <div class="two-col">
+      <div><label>Amount</label><input id="np_amount" value="420,000"></div>
+      <div><label>Currency</label><select id="np_ccy"><option>CNY</option><option>USD</option><option>AED</option><option>GBP</option></select></div>
+    </div>
+    <label>Beneficiary Bank Account (IBAN / account number)</label>
+    <input value="CNxxxxxx8821 · Bank of Communications, Guangzhou">
+    <label>Payment Purpose</label>
+    <select><option>Trade — Goods import</option><option>Trade — Services</option><option>Intercompany transfer</option><option>Loan repayment</option></select>
+    <label>Supporting Document</label>
+    <input value="INV-GTP-2024-0089.pdf (simulated)">
+    <div class="info-box" style="margin-top:12px"><strong>What happens next:</strong> Your transaction will be assigned a reference and enter Compliance Review (SLA: 4 hours). The compliance officer will be notified. You will receive an alert if there is any delay.</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-primary" onclick="submitPayment()">Submit Payment</button>
+      <button class="btn btn-ghost" onclick="closeModal('newPayment')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Treasury Confirm -->
+<div class="modal-bg" id="modal-treasuryConfirm">
+  <div class="modal">
+    <h2>Treasury Confirmation</h2>
+    <div class="sub">CF-20240611-003 · Gulf Trade DMCC · USD 85,000 · Cleared by compliance</div>
+    <div class="card" style="margin:0 0 14px">
+      <div class="row"><span class="lbl">Amount</span><span class="val">USD 85,000</span></div>
+      <div class="row"><span class="lbl">FX Rate (locked)</span><span class="val">₦1,607 / USD <span style="font-size:11px;color:var(--amber);font-weight:700">(28:14 remaining)</span></span></div>
+      <div class="row"><span class="lbl">TradeRoute fee (0.8%)</span><span class="val">₦1,094,760</span></div>
+      <div class="row"><span class="lbl">Total NGN debit</span><span class="val">₦137,890,760</span></div>
+      <div class="row"><span class="lbl">Beneficiary receives</span><span class="val">USD 85,000</span></div>
+      <div class="row"><span class="lbl">Bank cut-off (SWIFT)</span><span class="val">14:00 WAT — today</span></div>
+    </div>
+    <div class="warn-box">By confirming, you instruct Apexia to transmit the payment to your bank for SWIFT execution. This action is recorded in the immutable audit log.</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-primary" onclick="confirmTreasury()">Confirm &amp; Instruct Bank</button>
+      <button class="btn btn-ghost" onclick="closeModal('treasuryConfirm')">Return for Re-review</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Detail -->
+<div class="modal-bg" id="modal-txDetail">
+  <div class="modal">
+    <h2 id="td_title">Transaction Detail</h2>
+    <div class="sub" id="td_sub"></div>
+    <div id="td_body"></div>
+    <div style="margin-top:14px"><button class="btn btn-ghost" onclick="closeModal('txDetail')">Close</button></div>
+  </div>
+</div>
+
+<!-- Payment Returned -->
+<div class="modal-bg" id="modal-returnFlow">
+  <div class="modal">
+    <h2>🔴 Payment Returned — P1 Alert</h2>
+    <div class="sub">CF-20240610-002 · Korea Electronics Hub · USD 28,000</div>
+    <div class="danger-box"><strong>Return reason:</strong> Beneficiary account closed (SWIFT code AC04).<br><strong>In plain English:</strong> The beneficiary's bank rejected the payment because the account number provided no longer exists. Please verify the correct account details with Korea Electronics Hub before resubmitting.</div>
+    <div class="card" style="margin:0 0 14px">
+      <div class="row"><span class="lbl">Funds status</span><span class="val" style="color:var(--amber)">Held in Suspense Ledger</span></div>
+      <div class="row"><span class="lbl">Amount</span><span class="val">USD 28,000</span></div>
+      <div class="row"><span class="lbl">Available for reuse</span><span class="val">Not until resolved</span></div>
+      <div class="row"><span class="lbl">Auto-escalation</span><span class="val">To CFO if not actioned within 48h</span></div>
+    </div>
+    <div class="warn-box">You must either correct the beneficiary details and resubmit (returns to Compliance Review), or cancel the transaction and return funds to the source account.</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn btn-primary" onclick="resolveReturn('resubmit')">Edit Details &amp; Resubmit</button>
+      <button class="btn btn-ghost" onclick="resolveReturn('cancel')">Cancel &amp; Return Funds</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User -->
+<div class="modal-bg" id="modal-addUser">
+  <div class="modal">
+    <h2>Add Authorised User</h2>
+    <div class="sub">Assign a role. A user may not hold more than two roles simultaneously. No user can hold all three roles.</div>
+    <label>Full Name</label><input placeholder="e.g. Amaka Nwosu">
+    <label>BVN</label><input placeholder="22xxxxxxxxx">
+    <label>Email</label><input placeholder="amaka@firm.com">
+    <label>Role(s)</label>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px"><input type="checkbox" style="width:auto"> Initiator</label>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px"><input type="checkbox" style="width:auto"> Compliance Reviewer</label>
+      <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px"><input type="checkbox" style="width:auto"> Treasury Approver</label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-primary" onclick="closeModal('addUser')">Add User</button>
+      <button class="btn btn-ghost" onclick="closeModal('addUser')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resolve toast -->
+<div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;border-radius:10px;padding:14px 20px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.15);z-index:200;max-width:340px"></div>
+
+<script>
+// ── navigation ───────────────────────────────────────────────────────────────
+function nav(el, screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelector('#screen-' + screen).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── modals ───────────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById('modal-' + id).classList.add('open'); }
+function closeModal(id) { document.getElementById('modal-' + id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── toast ────────────────────────────────────────────────────────────────────
+function toast(msg, type='green') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  t.style.background = type === 'red' ? 'var(--red)' : type === 'amber' ? 'var(--amber)' : 'var(--green)';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── Live timers ─────────────────────────────────────────────────────────────
+// Breach elapsed: starts at 5h 12m = 18720 seconds, ticks UP every second
+let breachSecs = 18720;
+// Next-alert cycle: starts at 14:32 = 872 seconds, ticks DOWN then resets
+let nextFireSecs = 872;
+
+function fmtElapsed(s) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h > 0 ? h + 'h ' + String(m).padStart(2,'0') + 'm' : m + 'm ' + String(s % 60).padStart(2,'0') + 's';
+}
+function fmtCountdown(s) {
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+setInterval(() => {
+  breachSecs++;
+  nextFireSecs = nextFireSecs <= 0 ? 900 : nextFireSecs - 1;
+
+  const elapsed = fmtElapsed(breachSecs);
+  const totalOverdueSecs = breachSecs + 14400; // 4h SLA already passed
+  const totalStr = fmtElapsed(totalOverdueSecs);
+  const countdown = fmtCountdown(nextFireSecs);
+
+  // P1 alert card
+  const be = document.getElementById('breachElapsed');       if (be) be.textContent = elapsed;
+  const to = document.getElementById('totalOverdue');        if (to) to.textContent = totalStr;
+  const nf = document.getElementById('nextFireCountdown');   if (nf) nf.textContent = countdown;
+  // Dashboard row badge
+  const db = document.getElementById('dashBreachElapsed');   if (db) db.textContent = elapsed;
+  // Inward P1 cycle timer
+  const p1 = document.getElementById('p1timer');             if (p1) p1.textContent = countdown;
+  // Transaction detail modal (only present when open)
+  const dt = document.getElementById('detailBreachElapsed'); if (dt) dt.textContent = elapsed;
+  const dn = document.getElementById('detailNextFire');      if (dn) dn.textContent = countdown;
+}, 1000);
+
+// ── alert count badge ─────────────────────────────────────────────────────────
+let alertCount = 3;
+function updateAlertBadge() {
+  const el = document.getElementById('alertCount');
+  if (el) el.textContent = alertCount;
+}
+
+// ── submit payment ────────────────────────────────────────────────────────────
+function submitPayment() {
+  closeModal('newPayment');
+  toast('✓ CF-20240612-002 created. Entered Compliance Review — SLA clock started (4 hours).');
+}
+
+// ── treasury confirm ──────────────────────────────────────────────────────────
+function confirmTreasury() {
+  alertCount = Math.max(0, alertCount - 1);
+  updateAlertBadge();
+  closeModal('treasuryConfirm');
+  toast('✓ Bank instruction transmitted for CF-20240611-003. Status → PROCESSING.');
+}
+
+// ── resolve alert actions ─────────────────────────────────────────────────────
+function resolveAlert(type, action) {
+  alertCount = Math.max(0, alertCount - 1);
+  updateAlertBadge();
+  const msgs = {
+    'inflow-match': '✓ Inflow matched to receivable REC-0042. Funds released from Suspense.',
+    'inflow-create': '✓ New receivable created and inflow matched. Funds released.',
+    'inflow-compliance': '✓ Inflow routed to Compliance Review. Funds remain in Suspense.',
+    'compliance-review': '✓ Opening compliance review for CF-20240612-001...',
+    'compliance-reject': '✓ CF-20240612-001 rejected. Initiator notified. Audit log sealed.',
+    'treasury-return': '✓ CF-20240611-003 returned to initiator for correction.',
+  };
+  toast(msgs[type + '-' + action] || '✓ Alert actioned. Audit log updated.');
+}
+
+function resolveInflow(action) {
+  const msgs = {
+    match: '✓ USD 32,500 matched to receivable REC-0043. Funds available for conversion.',
+    create: '✓ New receivable created. USD 32,500 matched and released from Suspense.',
+    compliance: '✓ Routed to Compliance. AML review initiated. Funds remain frozen.'
+  };
+  toast(msgs[action]);
+  alertCount = Math.max(0, alertCount - 1);
+  updateAlertBadge();
+}
+
+function resolveReturn(action) {
+  closeModal('returnFlow');
+  if (action === 'resubmit') {
+    toast('✓ CF-20240610-002 re-entered Compliance Review with updated beneficiary details.');
+  } else {
+    toast('✓ CF-20240610-002 cancelled. USD 28,000 returned to funding account. Audit log sealed.');
+  }
+}
+
+function openReturnFlow() { openModal('returnFlow'); }
+
+// ── transaction detail ────────────────────────────────────────────────────────
+const txData = {
+  'CF-20240612-001': {
+    title: 'CF-20240612-001 — Guangzhou Tech Partners',
+    sub: 'Outward · CNY 420,000 · Initiated 12 Jun 2024 00:03',
+    timeline: [
+      { stage: 'Initiated', done: true, ts: '12 Jun 00:03', note: 'Submitted by Chidi Okonkwo (Initiator)' },
+      { stage: 'Compliance Review', current: true, ts: 'SLA: 4h · Breached <span id="detailBreachElapsed">5h 12m</span> ago', note: '⚠ AUTO-ESCALATED to Head of Compliance 3h ago. Alert firing every 15 min. · Next fire: <span id="detailNextFire">14:32</span>' },
+      { stage: 'Treasury Confirmation', pending: true, ts: 'Not yet reached', note: '' },
+      { stage: 'SWIFT Processing', pending: true, ts: 'Not yet reached', note: '' },
+      { stage: 'Settled', pending: true, ts: 'Not yet reached', note: '' },
+    ]
+  },
+  'CF-20240611-003': {
+    title: 'CF-20240611-003 — Gulf Trade DMCC',
+    sub: 'Outward · USD 85,000 · Initiated 11 Jun 2024 14:20',
+    timeline: [
+      { stage: 'Initiated', done: true, ts: '11 Jun 14:20', note: 'Submitted by Emeka Duru' },
+      { stage: 'Compliance Review', done: true, ts: '11 Jun 16:45 (2h 25m)', note: 'Cleared by Ngozi Eze. AML screening: PASS.' },
+      { stage: 'Treasury Confirmation', current: true, ts: 'SLA: 2h · 1h 22m remaining', note: 'FX rate locked at ₦1,607/USD. Expires in 28 minutes.' },
+      { stage: 'SWIFT Processing', pending: true, ts: 'Awaiting confirmation', note: '' },
+      { stage: 'Settled', pending: true, ts: 'Awaiting', note: '' },
+    ]
+  },
+  'CF-20240611-001': {
+    title: 'CF-20240611-001 — Shenzhen Parts Supply Co.',
+    sub: 'Outward · CNY 180,000 · Initiated 11 Jun 2024 08:15',
+    timeline: [
+      { stage: 'Initiated', done: true, ts: '11 Jun 08:15', note: 'Submitted by Chidi Okonkwo' },
+      { stage: 'Compliance Review', done: true, ts: '11 Jun 10:02 (1h 47m)', note: 'Cleared by Ngozi Eze.' },
+      { stage: 'Treasury Confirmation', done: true, ts: '11 Jun 11:18 (1h 16m)', note: 'Confirmed by Emeka Duru at ₦219.4/CNY.' },
+      { stage: 'SWIFT Processing', current: true, ts: 'SWIFT MT103 sent 11 Jun 11:45', note: 'Ref: SWIFT-FT240611-8821. Awaiting correspondent bank confirmation.' },
+      { stage: 'Settled', pending: true, ts: 'Expected within 24h', note: '' },
+    ]
+  }
+};
+
+function openTxDetail(ref) {
+  const d = txData[ref];
+  if (!d) return;
+  document.getElementById('td_title').textContent = d.title;
+  document.getElementById('td_sub').textContent = d.sub;
+  document.getElementById('td_body').innerHTML = d.timeline.map(s => {
+    const cls = s.done ? 'dot-done' : s.current ? 'dot-current' : 'dot-pending';
+    const icon = s.done ? '✓' : '●';
+    return `<div class="tl-step"><div class="tl-dot ${cls}">${icon}</div>
+    <div class="tl-body">
+      <div class="tl-title">${s.stage}</div>
+      <div class="tl-sub">${s.ts}</div>
+      ${s.note ? `<div style="font-size:12px;color:var(--amber);margin-top:4px">${s.note}</div>` : ''}
+    </div></div>`;
+  }).join('');
+  openModal('txDetail');
+}
+</script>
+</body>
+</html>
